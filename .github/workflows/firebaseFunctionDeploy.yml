@@ -15,6 +15,11 @@ on:
         description: 'Target bucket for the function'
         required: true
         type: string
+      save-payload-service-accounts:
+        description: 'JSON map of Firebase project IDs to savePayload runtime service account emails'
+        required: false
+        default: '{}'
+        type: string
       source-ref:
         description: 'Git commit or tag of the backend source to deploy'
         required: false
@@ -56,9 +61,14 @@ jobs:
           node-version: '22'
 
       - name: Create .env file
+        env:
+          TARGET_BUCKET: ${{ inputs.target-bucket }}
+          SAVE_PAYLOAD_SERVICE_ACCOUNT: ${{ fromJSON(inputs.save-payload-service-accounts)[matrix.project] }}
         run: |
-          cd functions
-          echo "TARGET_BUCKET=${{ inputs.target-bucket }}" > .env
+          printf 'TARGET_BUCKET=%s\n' "$TARGET_BUCKET" > functions/.env
+          if [[ -n "$SAVE_PAYLOAD_SERVICE_ACCOUNT" ]]; then
+            printf 'SAVE_PAYLOAD_SERVICE_ACCOUNT=%s\n' "$SAVE_PAYLOAD_SERVICE_ACCOUNT" >> functions/.env
+          fi
 
       - name: Install Firebase CLI
         # Pinned to avoid silent behavior changes between deploys — e.g. new
