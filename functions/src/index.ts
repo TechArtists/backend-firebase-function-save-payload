@@ -111,6 +111,7 @@ export const savePayload=onCall(
   {
     enforceAppCheck: true,
     secrets: [],
+    serviceAccount: process.env.SAVE_PAYLOAD_SERVICE_ACCOUNT || undefined,
   },
   async (request) => {
     const data = request.data;
